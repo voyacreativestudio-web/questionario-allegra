@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Il tuo questionario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E7E7E2;--card:#F6F6F2;--lime:#C8F000;--ink:#161616;--mute:#6b6b66}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:28px 18px 120px}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:clamp(34px,8vw,56px);line-height:1.02;letter-spacing:-.02em;margin:10px 0 18px}
+h1 em,h2 em{font-family:"Instrument Serif",serif;font-weight:400;font-style:italic;background:var(--lime);padding:0 .12em}
+h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:26px;line-height:1.1;margin:44px 0 14px}
+.box{background:var(--card);border-radius:22px;padding:22px;margin:12px 0}
+.lead p{margin:0 0 10px}.lead p:last-child{margin:0}
+.q{background:var(--card);border-radius:22px;padding:20px;margin:12px 0}
+.qt{margin:0 0 4px}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;background:var(--lime);margin:0 6px 8px 0}
+.tag.done{background:#dcdcd5}
+.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+.row{display:flex;gap:10px;align-items:flex-start}
+textarea{flex:1;min-height:96px;border:0;border-radius:14px;background:#fff;padding:12px 14px;font:inherit;color:inherit;resize:vertical;outline:none}
+textarea:focus{box-shadow:0 0 0 2px var(--ink)}
+.mic{flex:none;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+.mic svg{width:28px;height:28px}
+.mic.on{background:var(--lime);color:var(--ink);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,240,0,.7)}70%{box-shadow:0 0 0 16px rgba(200,240,0,0)}100%{box-shadow:0 0 0 0 rgba(200,240,0,0)}}
+.st{font-size:13px;color:var(--mute);min-height:18px;margin-top:6px}
+.live{color:var(--mute)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:12px 18px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar b{font-weight:400;color:var(--lime)}
+.warn{background:#fff3c4}
+.hide{display:none}
+</style></head><body><main>
+<h1>Come lavori oggi, <em>raccontamelo a voce</em></h1>
+<div class="box lead">
+<p>Allegra, qui ci sono le domande che non siamo riuscite a fare il 10 dicembre. Servono a capire come lavori, dove perdi tempo e come impostare le prossime lezioni.</p>
+<p>Per rispondere premi il tasto nero con il microfono e parla. Il testo compare mentre parli. Quando hai finito ripremi il tasto. Puoi anche scrivere o correggere a mano.</p>
+<p>Tutto si salva da solo e arriva subito a me. Puoi chiudere e riaprire il link quando vuoi, anche in più volte.</p>
+<p>Non serve rispondere a tutto. Le domande segnate <span class="tag" style="margin:0">importante</span> sono quelle che mi servono di più.</p>
+</div>
+<div id="nosr" class="box warn hide">Questo browser non riesce a usare il microfono per scrivere. Apri il link con Chrome o Safari. Dal telefono puoi anche toccare il riquadro e usare il microfono della tastiera.</div>
+<div id="app"></div>
+<h2>Fine, <em>grazie</em></h2>
+<div class="box">Quando hai finito scrivimi due righe su WhatsApp: leggo tutto e ti preparo il programma delle lezioni.</div>
+</main>
+<div class="bar"><span id="prog"></span><span id="sync"></span></div>
+<script>
+const ENDPOINT="";
+const S=[{"t":"Il tuo lavoro, oggi e da gennaio","q":[{"id":"0-0","t":"Che cosa scrivi di solito? Tipi di pezzi, temi, lunghezze.","h":"","p":1,"d":1},{"id":"0-1","t":"Quanti pezzi a settimana, in media? E quante interviste?","h":"","p":0,"d":1},{"id":"0-2","t":"Cosa cambia da gennaio: ruolo, orari, turni, redazione?","h":"","p":1,"d":1},{"id":"0-3","t":"Da gennaio lavorerai su un computer del giornale? Potrai installare programmi?","h":"Decide dove vivono gli strumenti: sul tuo computer, su quello del giornale o sul telefono.","p":1,"d":1},{"id":"0-4","t":"Con chi lavori ogni giorno? Chi ti passa il lavoro, a chi lo consegni, chi ti corregge?","h":"","p":0,"d":1},{"id":"0-5","t":"Oltre agli articoli: eventi, moderazioni, panel, docenze, altro?","h":"","p":0,"d":1}]},{"t":"Una giornata e una settimana tipo","q":[{"id":"1-0","t":"Raccontami ieri, dalla sveglia a quando hai chiuso il computer.","h":"Va bene anche in ordine sparso.","p":1,"d":1},{"id":"1-1","t":"Quando lavori davvero? Fasce orarie, e quanto tempo hai di fila senza interruzioni.","h":"","p":0,"d":0},{"id":"1-2","t":"Da dove lavori: computer, telefono, in macchina? Cosa riesci a fare solo dal telefono?","h":"","p":0,"d":0},{"id":"1-3","t":"Cosa ti fa arrivare in ritardo o ti tiene sveglia di più?","h":"","p":0,"d":0}]},{"t":"Cosa ti porta via più di dieci minuti","q":[{"id":"2-0","t":"Elenca tutto quello che fai e che ti ruba più di dieci minuti. Per ognuna: ogni quanto la fai, quanto ci metti, con cosa, e quanto ti pesa da 1 a 5.","h":"Anche cose di casa e del bimbo, non solo lavoro.","p":1,"d":0}]},{"t":"Dalla notizia al pezzo","q":[{"id":"3-0","t":"Come nasce un pezzo? Da dove arrivano le notizie e le idee (agenzie, comunicati, social, fonti, il capo)?","h":"","p":1,"d":0},{"id":"3-1","t":"Come proponi un pezzo al capo? Per iscritto, a voce, con che formato?","h":"","p":0,"d":0},{"id":"3-2","t":"Le ricerche: cosa cerchi di solito, dove, e quanto ci metti? Di quali fonti ti fidi e di quali no?","h":"","p":1,"d":0},{"id":"3-3","t":"La ricerca del mattino: quali temi vorresti trovare già pronti ogni giorno, e in che forma?","h":"Documento, email, vocale da ascoltare in macchina.","p":1,"d":0},{"id":"3-4","t":"Come verifichi le informazioni? Cosa ti spaventa degli errori dell'AI? Vuoi sempre il link alla fonte?","h":"Per una giornalista una fonte inventata è il rischio più grosso: decide come imposto le ricerche.","p":1,"d":0},{"id":"3-5","t":"Le tue fonti e i contatti: dove li tieni? (rubrica, note, fogli)","h":"","p":0,"d":0},{"id":"3-6","t":"Scrittura: come lavori su sinonimi e titoli? Cosa chiedi oggi all'AI e cosa non le lasceresti mai?","h":"","p":0,"d":0},{"id":"3-7","t":"Revisione e consegna: chi rilegge, dove carichi il pezzo, quante correzioni arrivano?","h":"","p":0,"d":0}]},{"t":"Il tuo stile","q":[{"id":"4-0","t":"Autori, giornalisti e testate che ammiri per come scrivono.","h":"Servono per insegnare a Claude come scrivi tu.","p":0,"d":0},{"id":"4-1","t":"Parole, formule e tic che odi, e che non vuoi mai leggere nei tuoi testi.","h":"","p":0,"d":0},{"id":"4-2","t":"Leggi, scrivi o intervisti anche in inglese o in altre lingue?","h":"","p":0,"d":0},{"id":"4-3","t":"Come vuoi che Claude ti parli: diretto e critico, o più morbido? Cosa ti dà fastidio nelle sue risposte?","h":"","p":0,"d":0}]},{"t":"Le interviste","q":[{"id":"5-0","t":"Come prepari un'intervista quando hai tempo? E quando non ce l'hai?","h":"","p":1,"d":0},{"id":"5-1","t":"Che domande ti servono? Cosa rende una domanda \"tua\"? Hai esempi di domande riuscite?","h":"","p":0,"d":0},{"id":"5-2","t":"Le interviste le registri? Con cosa? Al telefono, dal vivo, in video?","h":"","p":0,"d":0},{"id":"5-3","t":"Dalla registrazione al pezzo: trascrizione, scelta delle citazioni, scrittura. Quanto ci metti?","h":"","p":0,"d":0},{"id":"5-4","t":"Il notetaker che hai visto in call: lo usi già? Per cosa ti servirebbe?","h":"","p":0,"d":0}]},{"t":"Eventi e presentazioni","q":[{"id":"6-0","t":"Com'è andata a Roma? Cosa ti è servito davvero e cosa è mancato?","h":"","p":0,"d":0},{"id":"6-1","t":"Ti capita spesso? Ogni quanto, e con quanto preavviso?","h":"","p":0,"d":0},{"id":"6-2","t":"Cosa vorresti avere pronto ogni volta (scheda autore, domande, scaletta, slide)?","h":"","p":0,"d":0}]},{"t":"Messaggi, email e calendario","q":[{"id":"7-0","t":"Quanti messaggi e email ricevi al giorno? WhatsApp, vocali, email del giornale, email personali.","h":"","p":0,"d":0},{"id":"7-1","t":"Quale posta usi: Gmail, Outlook, la mail del giornale? E il calendario?","h":"","p":0,"d":0},{"id":"7-2","t":"Quali messaggi ti perdi o rimandi? Cosa ti costa rispondere?","h":"","p":0,"d":0},{"id":"7-3","t":"Ti servirebbe un riepilogo del mattino con i messaggi importanti e una risposta proposta?","h":"","p":0,"d":0}]},{"t":"Il tuo archivio","q":[{"id":"8-0","t":"Dove sono i tuoi articoli? (archivio online, Word, Google Docs, PDF) Quanti, più o meno?","h":"","p":1,"d":0},{"id":"8-1","t":"E le interviste, le registrazioni, gli appunti?","h":"","p":0,"d":0},{"id":"8-2","t":"Una decina di pezzi e interviste di cui sei più contenta: quali?","h":"Sono i primi da dare a Claude.","p":1,"d":0},{"id":"8-3","t":"Cosa non deve mai finire dentro Claude? (fonti riservate, pezzi non ancora usciti)","h":"","p":0,"d":0}]},{"t":"Il tuo canale personale","q":[{"id":"9-0","t":"A cosa ti serve il canale? Visibilità come giornalista, eventi e moderazioni, lavoro futuro, altro?","h":"Cambia il tipo di contenuti.","p":1,"d":0},{"id":"9-1","t":"Di cosa parli, a chi, su quale piattaforma, quanti video a settimana?","h":"","p":0,"d":0},{"id":"9-2","t":"Hai già girato qualcosa? Chi gira (il tuo compagno)? Hai reference di stile?","h":"","p":0,"d":0},{"id":"9-3","t":"Quando vorresti pubblicare il primo video?","h":"","p":0,"d":0},{"id":"9-4","t":"Immagini e grafica: cosa fai oggi con Canva? Cosa vorresti fare meglio?","h":"","p":0,"d":0}]},{"t":"Strumenti e livello con l'AI","q":[{"id":"10-0","t":"Mac o Windows? Modello e RAM.","h":"","p":1,"d":0},{"id":"10-1","t":"Il telefono: iPhone o Android? Ti andrebbe di usare Claude a voce, per esempio in macchina?","h":"","p":0,"d":0},{"id":"10-2","t":"Che piani hai di Claude e ChatGPT? Ne usi altri?","h":"","p":0,"d":0},{"id":"10-3","t":"ChatGPT: vuoi tenerli tutti e due o passare a uno solo? Hai memoria o chat importanti da portare su Claude?","h":"","p":1,"d":0},{"id":"10-4","t":"I tuoi account: Google o altro? Lo stesso per lavoro e vita privata?","h":"Ci dice cosa collegare a Claude.","p":0,"d":0},{"id":"10-5","t":"Quanto ti va di spendere al mese in strumenti, oltre a Claude?","h":"Per esempio un piano più alto di Claude o uno strumento di ricerca come Perplexity.","p":0,"d":0},{"id":"10-6","t":"Conosci progetti, memoria, connettori, Claude Code? Cosa hai già provato?","h":"","p":0,"d":0},{"id":"10-7","t":"Le tre cose che fai con l'AI e che funzionano meglio. E le tre che ti fanno perdere tempo.","h":"","p":0,"d":0},{"id":"10-8","t":"Cosa hai provato con l'AI e poi abbandonato? Perché?","h":"","p":0,"d":0},{"id":"10-9","t":"Cosa vorresti conoscere di nuovo? (altri modelli, ricerca, immagini, automazioni)","h":"","p":0,"d":0}]},{"t":"Gli altri percorsi in corso","q":[{"id":"11-0","t":"Con la consulente: cosa state facendo insieme? Hai documenti di strategia che possono servire anche per il canale?","h":"Così non ci sovrapponiamo.","p":0,"d":0},{"id":"11-1","t":"Il master: su cosa è? Tocca anche l'AI?","h":"","p":0,"d":0}]},{"t":"Come lavoriamo da qui","q":[{"id":"12-0","t":"A fine mese, cosa deve essere cambiato perché tu dica \"ne è valsa la pena\"?","h":"Meglio una cosa concreta: \"preparo un'intervista in 15 minuti invece di un'ora\".","p":1,"d":0},{"id":"12-1","t":"Se a gennaio potessi avere una sola cosa pronta, quale sarebbe?","h":"","p":1,"d":0},{"id":"12-2","t":"Le priorità, in ordine: archivio e stile, interviste, ricerca del mattino, messaggi, eventi, il tuo canale, immagini.","h":"","p":1,"d":0},{"id":"12-3","t":"Interviste, pezzi ed eventi già in calendario da qui a fine gennaio.","h":"Le lezioni 2-4 partono da questi casi veri.","p":1,"d":0},{"id":"12-4","t":"Giorni e orari per le prossime 3 lezioni (ora italiana). Videochiamata o di persona?","h":"","p":1,"d":0},{"id":"12-5","t":"Quanto tempo hai tra una lezione e l'altra per provare da sola?","h":"","p":0,"d":0},{"id":"12-6","t":"Come impari meglio: vedendo fare, facendo con me, rileggendo le slide?","h":"","p":0,"d":0},{"id":"12-7","t":"Altro che non ti ho chiesto.","h":"","p":0,"d":0}]}];
+const KEY="allegra-voce-v1";
+let data=JSON.parse(localStorage.getItem(KEY)||"{}");
+const app=document.getElementById("app");
+const micSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const stopSvg='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+let n=0;const all=[];
+S.forEach((s,i)=>{const h=document.createElement("h2");h.innerHTML=(i+1)+". "+s.t.replace(/&/g,"&amp;").replace(/</g,"&lt;");app.appendChild(h);
+ s.q.forEach(q=>{n++;q.n=n;q.sec=s.t;all.push(q);const c=document.createElement("div");c.className="q";
+  if(q.p){const t=document.createElement("span");t.className="tag";t.textContent="importante";c.appendChild(t)}
+  if(q.d){const t=document.createElement("span");t.className="tag done";t.textContent="ne abbiamo parlato il 10/12: aggiungi solo se vuoi";c.appendChild(t)}
+  const p=document.createElement("p");p.className="qt";p.textContent=n+". "+q.t;c.appendChild(p);
+  if(q.h){const p2=document.createElement("p");p2.className="hint";p2.textContent=q.h;c.appendChild(p2)}
+  const r=document.createElement("div");r.className="row";const ta=document.createElement("textarea");ta.placeholder="Premi il microfono e parla, oppure scrivi qui";ta.value=data[q.id]||"";
+  const b=document.createElement("button");b.className="mic";b.type="button";b.innerHTML=micSvg;b.setAttribute("aria-label","Registra la risposta");
+  r.appendChild(ta);r.appendChild(b);c.appendChild(r);const st=document.createElement("div");st.className="st";c.appendChild(st);app.appendChild(c);
+  q.ta=ta;q.b=b;q.st=st;
+  ta.addEventListener("input",()=>changed(q));b.addEventListener("click",()=>toggle(q));
+ })});
+const pending={};let timers={};
+function changed(q){data[q.id]=q.ta.value;localStorage.setItem(KEY,JSON.stringify(data));progress();
+ clearTimeout(timers[q.id]);timers[q.id]=setTimeout(()=>send(q),1500);q.st.textContent="Salvataggio…"}
+async function send(q){if(!ENDPOINT){q.st.textContent="Salvato su questo dispositivo";return}
+ try{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({id:q.id,n:q.n,sezione:q.sec,domanda:q.t,risposta:q.ta.value})});
+  q.st.textContent="Salvato e inviato ✓";delete pending[q.id]}
+ catch(e){pending[q.id]=1;q.st.textContent="Salvato qui, lo invio appena torna la connessione"}
+ syncLabel()}
+function syncLabel(){const k=Object.keys(pending).length;document.getElementById("sync").innerHTML=k?"Da inviare: "+k:"<b>Tutto salvato</b>"}
+window.addEventListener("online",()=>Object.keys(pending).forEach(id=>send(all.find(q=>q.id===id))));
+function progress(){const d=all.filter(q=>(data[q.id]||"").trim()).length;document.getElementById("prog").textContent="Risposte: "+d+" su "+all.length}
+progress();syncLabel();
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){document.getElementById("nosr").classList.remove("hide");all.forEach(q=>q.b.classList.add("hide"))}
+let rec=null,cur=null,base="",want=false;
+function stop(){want=false;if(rec)try{rec.stop()}catch(e){};if(cur){cur.b.classList.remove("on");cur.b.innerHTML=micSvg;cur.st.textContent="";changed(cur)}cur=null}
+function toggle(q){if(cur===q){stop();return}if(cur)stop();cur=q;want=true;q.b.classList.add("on");q.b.innerHTML=stopSvg;q.st.textContent="Ti ascolto… ripremi il tasto quando hai finito";start()}
+function start(){const q=cur;if(!q)return;base=q.ta.value;if(base&&!/\s$/.test(base))base+=" ";
+ rec=new SR();rec.lang="it-IT";rec.continuous=true;rec.interimResults=true;
+ rec.onresult=e=>{let fin="",tmp="";for(let k=0;k<e.results.length;k++){const t=e.results[k][0].transcript;if(e.results[k].isFinal)fin+=t;else tmp+=t}
+  q.ta.value=base+fin+tmp;q.ta.scrollTop=q.ta.scrollHeight;data[q.id]=base+fin;localStorage.setItem(KEY,JSON.stringify(data))};
+ rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){want=false;alert("Il browser non ha il permesso di usare il microfono. Consentilo nelle impostazioni del browser e riprova. Intanto puoi scrivere o usare il microfono della tastiera.")}};
+ rec.onend=()=>{if(want&&cur===q){changed(q);start()}else if(cur===q){q.b.classList.remove("on");q.b.innerHTML=micSvg;changed(q);cur=null}};
+ try{rec.start()}catch(e){}}
+</script></body></html>
